@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💌 For Likitha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --pink:      #f9c6d0;
+      --pink-mid:  #f49bb0;
+      --pink-dark: #e0607e;
+      --rose:      #c0315a;
+      --yellow:    #fde88e;
+      --gold:      #f9c74f;
+      --white:     #ffffff;
+      --text:      #7b3352;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: linear-gradient(145deg,#fce4ec 0%,#fff9e6 55%,#fce4ec 100%);
+      min-height: 500vh;
+      font-family: 'Lato', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── floating hearts ── */
+    #bgHearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+    #bgHearts span { position:absolute; animation:floatUp linear infinite; opacity:.15; }
+    @keyframes floatUp {
+      0%   { transform:translateY(108vh) rotate(0deg);   opacity:.15; }
+      100% { transform:translateY(-10vh) rotate(360deg); opacity:0; }
+    }
+
+    /* ── scroll hint ── */
+    #scrollHint {
+      position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center; gap:5px;
+      z-index:30; pointer-events:none;
+      animation:bounce 1.7s ease-in-out infinite; transition:opacity .4s;
+    }
+    #scrollHint span { font-family:'Dancing Script',cursive; font-size:15px; color:var(--text); opacity:.75; }
+    #scrollHint .arr { font-size:22px; color:var(--pink-dark); }
+    @keyframes bounce {
+      0%,100%{ transform:translateX(-50%) translateY(0); }
+      50%    { transform:translateX(-50%) translateY(9px); }
+    }
+
+    /* ══════════ SCENE ══════════ */
+    #scene {
+      position:sticky; top:0; height:100vh;
+      display:flex; align-items:center; justify-content:center;
+      z-index:10; perspective:900px;
+    }
+
+    /* ══════════ ENVELOPE WRAP ══════════ */
+    #envWrap {
+      position:relative;
+      width: min(480px,90vw);
+      height: min(340px,64vw);
+      filter: drop-shadow(0 18px 55px rgba(224,96,126,.32));
+    }
+
+    /* envelope back plate */
+    #envBody {
+      position:absolute; inset:0;
+      background: linear-gradient(155deg,#fde3ea 0%,var(--pink) 60%,#fef0d4 100%);
+      border-radius:8px 8px 16px 16px;
+      z-index:1;
+    }
+    #envBody::before {
+      content:''; position:absolute; inset:0;
+      background:
+        linear-gradient(135deg,  var(--pink-mid) 50%, transparent 50%),
+        linear-gradient(-135deg, var(--pink-mid) 50%, transparent 50%);
+      background-size:50% 100%;
+      background-position:left bottom, right bottom;
+      background-repeat:no-repeat;
+      opacity:.4; border-radius:inherit;
+    }
+
+    /* ══════════
+       LETTER CARD
+       Starts at z-index 2 (behind flap z-index 15).
+       After rising gets z-index 20 (above flap).
+    ══════════ */
+    #letter {
+      position:absolute;
+      left:50%; bottom:0;
+      transform:translateX(-50%) translateY(0px);
+      width:82%;
+      background:var(--white);
+      border:2px solid rgba(249,198,208,.6);
+      border-radius:10px 10px 4px 4px;
+      padding:28px 24px 26px;
+      text-align:center;
+      box-shadow:0 -4px 24px rgba(224,96,126,.12);
+      z-index:2;
+      opacity:0;
+      transition:
+        transform .95s cubic-bezier(.34,1.45,.64,1),
+        opacity   .7s  ease;
+      pointer-events:none;
+    }
+    #letter.risen {
+      /* rise: move UP so card clears envelope top edge */
+      transform:translateX(-50%) translateY(-72%);
+      opacity:1;
+      z-index:20;         /* now above flap */
+      pointer-events:all;
+    }
+
+    .ltr-hearts{ font-size:17px; letter-spacing:7px; color:var(--pink-dark); margin-bottom:14px; }
+    #letter h1 {
+      font-family:'Dancing Script',cursive;
+      font-size:clamp(20px,4.5vw,28px);
+      color:var(--text); line-height:1.35; margin-bottom:8px;
+    }
+    #letter .sub {
+      font-family:'Playfair Display',serif;
+      font-style:italic; font-size:13px;
+      color:#c27090; margin-bottom:22px;
+    }
+
+    /* button row — both in normal flow */
+    .btn-row { display:flex; justify-content:center; gap:18px; }
+    .btn {
+      font-family:'Dancing Script',cursive;
+      font-size:19px; font-weight:700;
+      padding:10px 30px;
+      border:none; border-radius:50px;
+      cursor:pointer; outline:none; line-height:1;
+    }
+    #btnYes {
+      background:linear-gradient(135deg,var(--pink-dark),var(--rose));
+      color:#fff;
+      box-shadow:0 6px 20px rgba(224,96,126,.5);
+      transition:transform .2s, box-shadow .2s;
+    }
+    #btnYes:hover { transform:scale(1.1); box-shadow:0 10px 28px rgba(224,96,126,.65); }
+
+    /* real No btn — invisible placeholder (holds layout space) */
+    #btnNo {
+      background:linear-gradient(135deg,var(--yellow),var(--gold));
+      color:var(--text);
+      visibility:hidden;
+    }
+
+    /* ── FLAP ── */
+    #envFlap {
+      position:absolute; top:0; left:0; right:0;
+      height:56%;
+      background:linear-gradient(175deg,#fde9f0 0%,var(--pink) 65%,var(--pink-mid) 100%);
+      clip-path:polygon(0% 0%, 100% 0%, 50% 100%);
+      transform-origin:top center;
+      transform:rotateX(0deg);
+      transition:transform 1s cubic-bezier(.4,0,.2,1);
+      z-index:15;
+      border-radius:8px 8px 0 0;
+    }
+    #envFlap::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(to bottom,rgba(255,255,255,.28) 0%,transparent 60%);
+      clip-path:inherit;
+    }
+
+    /* ══════════
+       WAX SEAL — on flap crease, always on top
+    ══════════ */
+    #seal {
+      position:absolute;
+      left:50%;
+      top:56%;   /* flap bottom edge = 56% of envelope height */
+      transform:translate(-50%,-50%);
+      width:58px; height:58px;
+      background:radial-gradient(circle at 38% 38%,#fde88e,#e0607e 70%);
+      border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px;
+      box-shadow:0 4px 18px rgba(224,96,126,.55), 0 0 0 3px rgba(255,255,255,.4);
+      z-index:16;
+      transition:opacity .5s ease, transform .5s ease;
+    }
+
+    /* ══════════ GHOST NO BUTTON ══════════ */
+    #btnNoGhost {
+      position:fixed;
+      display:none;
+      font-family:'Dancing Script',cursive;
+      font-size:19px; font-weight:700;
+      padding:10px 30px;
+      border:none; border-radius:50px;
+      cursor:pointer; outline:none;
+      background:linear-gradient(135deg,var(--yellow),var(--gold));
+      color:var(--text);
+      box-shadow:0 6px 20px rgba(249,199,79,.45);
+      z-index:9999; line-height:1;
+      /* smooth flee animation */
+      transition:
+        left       .28s cubic-bezier(.22,1,.36,1),
+        top        .28s cubic-bezier(.22,1,.36,1),
+        background .5s  ease,
+        color      .4s  ease,
+        box-shadow .4s  ease,
+        transform  .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    /* "Double Yes" state applied via JS */
+    #btnNoGhost.double-yes {
+      background: linear-gradient(135deg, var(--pink-dark), var(--rose)) !important;
+      color: #fff !important;
+      box-shadow: 0 6px 24px rgba(224,96,126,.7) !important;
+      transform: scale(1.12);
+    }
+
+    /* ══════════ THANK-YOU SCREEN ══════════ */
+    #thankyou {
+      position:fixed; inset:0;
+      background:linear-gradient(135deg,#fce4ec,#fff9c4);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      z-index:500; opacity:0; pointer-events:none;
+      transition:opacity .8s ease;
+    }
+    #thankyou.show { opacity:1; pointer-events:all; }
+    .ty-card {
+      background:white; border-radius:22px;
+      padding:48px 44px; text-align:center;
+      box-shadow:0 20px 70px rgba(224,96,126,.3);
+      max-width:400px; width:90%;
+      border:2px solid var(--pink);
+      animation:popIn .65s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes popIn {
+      from{transform:scale(.45);opacity:0}
+      to  {transform:scale(1);  opacity:1}
+    }
+    .ty-card .bigHeart{font-size:62px;margin-bottom:8px;display:block;}
+    .ty-card h2{font-family:'Dancing Script',cursive;font-size:40px;color:var(--text);margin-bottom:10px;}
+    .ty-card p{font-family:'Playfair Display',serif;font-style:italic;color:#c27090;font-size:16px;line-height:1.65;}
+
+    /* confetti */
+    .cp{position:fixed;top:-18px;pointer-events:none;z-index:600;animation:cfFall linear forwards;}
+    @keyframes cfFall{
+      0%  {transform:translateY(0)     rotate(0deg);  opacity:1;}
+      80% {opacity:1;}
+      100%{transform:translateY(108vh) rotate(700deg);opacity:0;}
+    }
+  </style>
+</head>
+<body>
+
+<div id="bgHearts"></div>
+
+<div id="scrollHint">
+  <span>scroll to open 💌</span>
+  <div class="arr">↓</div>
+</div>
+
+<div id="scene">
+  <div id="envWrap">
+
+    <!-- 1. envelope base -->
+    <div id="envBody"></div>
+
+    <!-- 2. letter (rises above envelope when flap opens) -->
+    <div id="letter">
+      <div class="ltr-hearts">♥ ♥ ♥</div>
+      <h1>Likitha, will you be<br/>my Valentine? 💝</h1>
+      <p class="sub">My heart beats only for you ✨</p>
+      <div class="btn-row">
+        <button class="btn" id="btnYes">Yes! 💕</button>
+        <button class="btn" id="btnNo">No 🙅</button>
+      </div>
+    </div>
+
+    <!-- 3. flap (rotates open) -->
+    <div id="envFlap"></div>
+
+    <!-- 4. wax seal (on flap crease, top layer) -->
+    <div id="seal">💌</div>
+
+  </div>
+</div>
+
+<div style="height:400vh"></div>
+
+<!-- ghost No button lives outside envelope, moves freely -->
+<button id="btnNoGhost">No 🙅</button>
+
+<div id="thankyou">
+  <div class="ty-card">
+    <span class="bigHeart">💖</span>
+    <h2>Yayyy!! 🎉</h2>
+    <p>I knew you would! 🥹<br/>You've made me the happiest person alive.<br/>Happy Valentine's Day, Likitha&nbsp;🌸💛</p>
+  </div>
+</div>
+
+<script>
+/* ── floating hearts ── */
+const bgEl   = document.getElementById('bgHearts');
+const hChars = ['❤️','💕','💗','💓','🌸','✨','💛','🌷','💞'];
+for (let i = 0; i < 30; i++) {
+  const s = document.createElement('span');
+  s.textContent = hChars[Math.floor(Math.random() * hChars.length)];
+  s.style.cssText = `left:${Math.random()*100}vw;font-size:${13+Math.random()*18}px;animation-duration:${7+Math.random()*11}s;animation-delay:${Math.random()*12}s;`;
+  bgEl.appendChild(s);
+}
+
+/* ── refs ── */
+const flap       = document.getElementById('envFlap');
+const seal       = document.getElementById('seal');
+const letter     = document.getElementById('letter');
+const scrollHint = document.getElementById('scrollHint');
+const btnYes     = document.getElementById('btnYes');
+const btnNo      = document.getElementById('btnNo');       // invisible placeholder
+const ghost      = document.getElementById('btnNoGhost');  // visible, moves around
+
+/* ══════════════════════════════
+   SCROLL → OPEN ENVELOPE
+══════════════════════════════ */
+let letterRisen = false;
+
+window.addEventListener('scroll', () => {
+  const scrolled  = window.scrollY;
+  const maxScroll = document.body.scrollHeight - window.innerHeight;
+  const progress  = Math.min(scrolled / (maxScroll * 0.38), 1);
+
+  /* rotate flap */
+  flap.style.transform = `rotateX(${progress * -180}deg)`;
+
+  /* fade seal out as flap opens past 30% */
+  const sf = Math.max(0, 1 - (progress - 0.25) / 0.4);
+  seal.style.opacity   = sf;
+  seal.style.transform = `translate(-50%,-50%) scale(${0.55 + sf * 0.45})`;
+
+  /* hide scroll hint */
+  scrollHint.style.opacity = Math.max(0, 1 - progress * 6);
+
+  /* rise letter when flap is ~55% open */
+  if (progress > 0.5 && !letterRisen) {
+    letterRisen = true;
+    letter.classList.add('risen');
+    setTimeout(showGhost, 1150); /* wait for rise animation */
+  }
+});
+
+/* ══════════════════════════════
+   GHOST NO BUTTON — snap onto placeholder, then flee
+══════════════════════════════ */
+function showGhost() {
+  syncGhost();
+  ghost.style.display = 'block';
+}
+
+function syncGhost() {
+  const r = btnNo.getBoundingClientRect();
+  ghost.style.left   = r.left   + 'px';
+  ghost.style.top    = r.top    + 'px';
+  ghost.style.width  = r.width  + 'px';
+  ghost.style.height = r.height + 'px';
+}
+
+window.addEventListener('resize', () => { if (letterRisen) syncGhost(); });
+
+/* ══════════════════════════════
+   FLEE LOGIC — smooth via CSS transition
+══════════════════════════════ */
+const FLEE_R = 110; // flee radius px
+const FLEE_D = 170; // flee distance px
+
+document.addEventListener('mousemove', e => {
+  if (ghost.style.display === 'none') return;
+  const r  = ghost.getBoundingClientRect();
+  const cx = r.left + r.width  / 2;
+  const cy = r.top  + r.height / 2;
+  const dx = e.clientX - cx;
+  const dy = e.clientY - cy;
+  if (Math.hypot(dx, dy) < FLEE_R) {
+    const angle = Math.atan2(dy, dx);
+    clampMove(
+      cx - Math.cos(angle) * FLEE_D - r.width  / 2,
+      cy - Math.sin(angle) * FLEE_D - r.height / 2
+    );
+  }
+});
+
+/* ══════════════════════════════
+   NO CLICK → turns into "Double Yes 💕💕"
+══════════════════════════════ */
+let noClickCount = 0;
+const doubleYesLabels = [
+  'Double Yes 💕💕',
+  'Triple Yes 💖💖💖',
+  'YES YES YES 🥰',
+  'FOREVER YES 💍✨',
+];
+
+ghost.addEventListener('click', () => {
+  noClickCount++;
+  const label = doubleYesLabels[Math.min(noClickCount - 1, doubleYesLabels.length - 1)];
+
+  /* flash white first for satisfying pop, then settle into pink */
+  ghost.style.transition = 'background .15s ease, color .15s ease, transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .4s ease, left .28s cubic-bezier(.22,1,.36,1), top .28s cubic-bezier(.22,1,.36,1)';
+  ghost.style.background = '#fff';
+  ghost.style.color      = 'var(--pink-dark)';
+
+  setTimeout(() => {
+    ghost.textContent = label;
+    ghost.classList.add('double-yes');
+    /* restore normal transition after state settles */
+    ghost.style.background = '';
+    ghost.style.color      = '';
+    ghost.style.transition = '';
+
+    /* wiggle it away to a random spot so she still can't easily click again */
+    setTimeout(() => {
+      const r   = ghost.getBoundingClientRect();
+      const pad = 12;
+      clampMove(
+        pad + Math.random() * (window.innerWidth  - r.width  - pad * 2),
+        pad + Math.random() * (window.innerHeight - r.height - pad * 2)
+      );
+    }, 400);
+  }, 160);
+});
+
+/* touch → random teleport */
+ghost.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const r   = ghost.getBoundingClientRect();
+  const pad = 10;
+  clampMove(
+    pad + Math.random() * (window.innerWidth  - r.width  - pad * 2),
+    pad + Math.random() * (window.innerHeight - r.height - pad * 2)
+  );
+}, { passive: false });
+
+function clampMove(nx, ny) {
+  const r   = ghost.getBoundingClientRect();
+  const pad = 8;
+  ghost.style.left = Math.max(pad, Math.min(window.innerWidth  - r.width  - pad, nx)) + 'px';
+  ghost.style.top  = Math.max(pad, Math.min(window.innerHeight - r.height - pad, ny)) + 'px';
+}
+
+/* ══════════════════════════════
+   YES BUTTON
+══════════════════════════════ */
+btnYes.addEventListener('click', () => {
+  ghost.style.display = 'none';
+  launchConfetti();
+  setTimeout(() => document.getElementById('thankyou').classList.add('show'), 220);
+});
+
+/* ══════════════════════════════
+   CONFETTI
+══════════════════════════════ */
+const CF = ['#f49bb0','#fde88e','#f9c74f','#e0607e','#fff','#c0315a','#fbb6ce','#fed7aa'];
+function launchConfetti() {
+  for (let i = 0; i < 190; i++) setTimeout(spawnPiece, Math.random() * 2400);
+}
+function spawnPiece() {
+  const el = document.createElement('div');
+  el.classList.add('cp');
+  const sz = 7 + Math.random() * 11;
+  el.style.cssText = `left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;background:${CF[Math.floor(Math.random()*CF.length)]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${2.8+Math.random()*3}s;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 6500);
+}
+</script>
+</body>
+</html>
